@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PromptFlows · 提示词工作台</title>
+<style>
+:root{font-family:"Inter","Microsoft YaHei",system-ui,sans-serif;color:#142e50;background:#f1f6fe;line-height:1.55;--ink:#142e50;--muted:#516987;--line:#dbe7f5;--blue:#215bc1;--pale:#e8f1ff}*{box-sizing:border-box}body{margin:0}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid #3775dc;outline-offset:3px}button,a{-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+aside{position:fixed;inset:0 auto 0 0;width:218px;background:#f9fbff;border-right:1px solid var(--line);padding:23px 16px;overflow:auto}.brand{display:flex;gap:11px;align-items:center;padding:0 8px 23px;font-size:19px;font-weight:800;letter-spacing:-.045em}.logo{display:grid;place-items:center;background:linear-gradient(145deg,#5087e1,#2156b5);width:34px;height:34px;border-radius:10px;color:white;font-size:23px;box-shadow:0 4px 9px #215bc12b}.workspace-link{display:flex;align-items:center;gap:10px;border-radius:9px;padding:9px 11px;background:var(--pale);color:#174d9d;font-size:13px;font-weight:700;text-decoration:none}.workspace-link:hover{background:#dceaff}.nav-icon{width:17px;text-align:center}
+.shell{margin-left:218px}main{max-width:1040px;margin:auto;padding:38px 36px 54px}.intro{margin-bottom:20px}.intro-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.mode-switch{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:11px;background:#e9f1fd}.mode-switch button{border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);padding:5px 15px;font-size:13px;font-weight:650}.mode-switch button:hover{color:#174d9d}.mode-switch button[aria-pressed=true]{background:white;border-color:#d5e3f5;color:#174d9d;box-shadow:0 1px 3px #215bc116}.intro h1{margin:0;font-size:clamp(30px,4vw,43px);font-weight:800;letter-spacing:-.06em;line-height:1.2}.intro p{margin:8px 0 0;color:var(--muted);font-size:14px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 16px #31598a08;margin-bottom:14px;padding:16px 20px}.section-head,.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.section-head{margin-bottom:9px}h2,h3{margin:0}h2{font-size:16px;letter-spacing:-.025em}h3{font-size:14px}.label{font-size:13px;font-weight:700}textarea,input{border:1px solid #d0e0f4;border-radius:10px;background:#f8fbff;padding:9px 12px;width:100%;resize:vertical}textarea{display:block;line-height:1.55}textarea::placeholder,input::placeholder{color:#647c9b}.btn,.chip,.dimension,.category{border:1px solid #d5e3f5;background:white;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:650}.btn:hover,.chip:hover,.dimension:hover,.category:hover{background:var(--pale);border-color:#afc9f1}.btn.primary{background:#245ec1;border-color:#245ec1;color:white}.btn.primary:hover{background:#174d9d}.btn.quiet{border-color:transparent;background:transparent;color:#315d9c}.btn.quiet:hover{background:var(--pale)}.cluster{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.idea-foot{margin-top:8px}.muted{color:var(--muted);font-size:12px}.preview{background:#f9fcff}.result{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:13px;line-height:1.65;max-height:220px;overflow:auto}.result:empty:before{content:"输入创作想法或编辑任一维度，预览会自动更新。";color:var(--muted)}.negative-output{margin:9px 0 0;color:#775166;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.copy-state{font-size:12px;color:#295eaa}.dimension[aria-pressed=true],.category[aria-pressed=true],.chip[aria-pressed=true]{background:var(--pale);border-color:#a9c7f6;color:#174d9d}.dimension.confirmed:after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#3579cc;margin-left:5px;vertical-align:middle}.edit-area{border-top:1px solid #e8eff9;margin-top:13px;padding-top:12px}.edit-area textarea{margin:6px 0 8px}.edit-actions{justify-content:flex-end}.library{margin-top:12px;border-top:1px solid #e8eff9;padding-top:12px}.search{width:min(100%,175px);font-size:12px;padding:6px 9px}.library-body{margin-top:8px}.library-body section{display:grid;grid-template-columns:72px 1fr;align-items:start;gap:8px;padding:7px 0}.term-heading{font-size:12px;color:var(--muted);font-weight:650;padding-top:5px}.chip{border-color:#e1eafa;background:#f5f9ff;padding:4px 9px;font-weight:500}.draft-flag{color:#2054a1;background:var(--pale);border-radius:5px;padding:2px 7px;font-size:11px}.spaced{margin-top:8px}
+@media(max-width:850px){aside{width:158px;padding-inline:10px}.brand{font-size:16px}.shell{margin-left:158px}main{padding-inline:20px}}
+@media(max-width:600px){aside{position:static;width:auto;padding:9px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0}.workspace-link{padding:6px 8px}.shell{margin:0}main{padding:20px 12px 30px}.card{padding:13px}.library-body section{grid-template-columns:1fr;gap:3px}}
+</style>
+<style>
+.nav-stack{display:grid;gap:5px}.workspace-link:not([aria-current]){background:transparent;color:#435b7b}.workspace-link:not([aria-current]):hover{background:var(--pale)}.manage-filter{width:min(100%,245px)}select{font:inherit;color:inherit;border:1px solid #d0e0f4;border-radius:8px;background:white;padding:6px 9px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}th,td{padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top}td{overflow-wrap:anywhere}th{color:var(--muted);font-weight:650}.badge{background:var(--pale);color:#174d9d;border-radius:6px;padding:3px 7px;font-size:12px}.collection-item{padding:14px 0;border-bottom:1px solid var(--line)}.collection-item:last-child{border-bottom:0}.collection-item .result{margin:8px 0}.counter{color:var(--muted);font-size:12px}dialog{border:1px solid var(--line);border-radius:16px;width:min(520px,calc(100% - 28px));padding:20px;color:var(--ink);box-shadow:0 18px 55px #142e5030}dialog::backdrop{background:#152d555e}dialog form>label{display:block;margin-top:10px}dialog .toolbar{margin-top:12px}#termActions{margin:10px 0}.filter-row{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:start;gap:8px;margin-bottom:7px}.filter-row>.label{padding-top:6px;color:var(--muted)}.empty-state{margin:12px 0;padding:12px 14px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:13px}.empty-state p{margin:0 0 7px}.collection-item.example{margin:8px 0 4px;padding:14px;background:#f8fbff;border:1px solid var(--line);border-radius:11px}.collection-item.example .result{margin-bottom:0}.example-title{font-size:15px;margin:4px 0 7px}@media(max-width:600px){.nav-stack{display:flex;flex-wrap:wrap;gap:2px}aside{flex-wrap:wrap}}
+</style>
+
+<style>
+.game-actions{margin-top:14px}.game-project{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.game-project label,.game-fields label{display:grid;gap:4px;color:var(--ink);font-size:12px;font-weight:700}.game-project input,.game-fields input,.game-fields textarea{font-size:13px;font-weight:400}.game-board-scroll{position:relative;height:clamp(340px,53vh,620px);overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#f5f9ff radial-gradient(circle,#aabedb 1px,transparent 1.4px);background-size:24px 24px;touch-action:none;overscroll-behavior:contain;cursor:grab;user-select:none}
+.game-board-scroll.game-canvas-active,.game-canvas-active .game-node-open,.game-canvas-active .game-handle{cursor:grabbing}
+.game-board-scroll canvas{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.game-board{position:absolute;inset:0;transform-origin:0 0;pointer-events:none}
+.game-node{display:flex;align-items:stretch;gap:2px;position:absolute;width:190px;min-height:76px;border:1px solid #dbe7f5;border-inline-start:3px solid var(--stage);background:white;border-radius:10px;box-shadow:0 3px 12px #17345715;pointer-events:auto}
+.game-node-open{flex:1;text-align:left;min-width:0;padding:8px 9px;border:0;background:transparent;border-radius:8px;font:inherit;color:inherit;cursor:grab}
+.game-node-open:hover,.game-node:focus-within{background:#eef5ff}.game-node-open strong,.game-node-open small{display:block;overflow-wrap:anywhere}.game-node-open strong{font-size:13px}.game-node-open small{font-size:11px;color:var(--muted);margin-top:2px}
+.game-node-open .game-stage{color:var(--stage);font-weight:700;margin:0 0 2px}
+.game-handle{color:var(--stage);display:grid;place-items:center;min-width:21px;cursor:crosshair;font-size:13px}
+.game-menu{position:fixed;z-index:20;min-width:148px;padding:5px;border:1px solid var(--line);border-radius:10px;background:white;box-shadow:0 8px 26px #17345730}.game-menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:7px 9px;border-radius:6px;font-size:13px;color:var(--ink)}.game-menu button:hover,.game-menu button:focus-visible{background:var(--pale)}.game-history-row{padding:7px 0;border-top:1px solid var(--line)}.game-history-row:first-child{margin-top:6px}.game-history-row strong{overflow-wrap:anywhere}
+.game-canvas-toolbar{margin:8px 0}.game-canvas-toolbar output{min-width:42px;text-align:center;font-size:12px;color:var(--muted)}
+.game-template-option{display:grid;grid-template-columns:auto 1fr;column-gap:9px;align-items:start;padding:9px;border:1px solid var(--line);border-radius:9px}.game-template-option input{width:auto;margin-top:5px}.game-template-option strong,.game-template-option small{display:block}.game-template-option small{color:var(--muted);font-size:12px}
+.game-spec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.game-spec-grid label,.game-artifact-form label{display:grid;gap:4px;font-size:12px;font-weight:700}.game-spec-grid input,.game-spec-grid select{width:100%;min-width:0}.game-spec-origin{font-size:11px;font-weight:400;color:var(--muted)}.game-validation{white-space:pre-wrap;font-size:12px;margin:9px 0;color:#805411}.game-artifact-form{display:grid;gap:7px;margin-top:10px}.game-artifact-row{border-bottom:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}.game-check{display:flex;align-items:center;gap:7px;margin:7px 0;font-size:13px}.game-check input{width:auto}.game-artifact-row small{display:block;color:var(--muted)}@media(max-width:550px){.game-spec-grid{grid-template-columns:1fr}}
+#gameNewDialog{width:min(360px,calc(100% - 28px));padding:24px;border-radius:20px}
+#gameNewTitle{text-align:center;margin:0 0 18px;font-size:19px}
+#gameNewForm>select,#gameNewForm>input{display:block;width:100%;min-width:0}
+#gameNewForm>label{margin-top:12px;margin-bottom:5px}
+#gameNewForm>.toolbar{display:block;margin-top:18px}
+#gameNewForm>.toolbar>.cluster{justify-content:center;gap:10px}
+#gameNewForm>.toolbar button{min-width:100px;padding:8px 14px}
+#gameNewStatus:empty{display:none}
+#gameNewStatus:not(:empty){display:block;margin-bottom:10px}
+.game-storage-bar{max-width:968px;margin:16px auto 0;padding:10px 14px;background:#f9fcff;border:1px solid var(--line);border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.game-inherit-row{padding:9px 0;border-bottom:1px solid var(--line)}.game-inherit-row label{font-size:13px;font-weight:700;display:block}.game-inherit-row select,.game-inherit-row textarea{margin:5px 0;width:100%}.game-inherit-value{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f8ff;border-radius:8px;padding:8px 10px;font-size:13px;margin:5px 0;color:#435b7b}.game-diff{max-height:420px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-family:Consolas,"Microsoft YaHei",monospace;font-size:12px;line-height:1.7;border:1px solid var(--line);border-radius:8px;margin-top:8px}.game-diff>div{padding:2px 9px}.game-diff .added{background:#e7f5ec;color:#17593b}.game-diff .removed{background:#fff0ef;color:#922e38}.game-diff .same{color:#516987}.game-diff .diff-empty{padding:14px}
+.game-project-actions{margin-top:13px}.game-gallery{margin-top:28px}.game-gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:12px}.game-gallery-card{margin:0;min-width:0}.game-gallery-card pre{margin:8px 0;max-height:125px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:12px;color:var(--muted)}.game-gallery-cover{display:block;width:100%;height:130px;object-fit:contain;background:#f1f6fe;border-radius:9px;margin:8px 0}.game-gallery-card .btn{margin-top:8px}.game-image-preview{display:block;max-width:100%;width:130px;height:100px;object-fit:contain;background:#f1f6fe;border-radius:9px}.game-node-open{position:relative}.game-node-open.has-image{padding-right:57px}.game-node-image{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:49px;height:49px;object-fit:contain;border-radius:6px;background:#eef4ff;pointer-events:none}
+.game-type-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:22px 0 12px}
+.game-type-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:8px;background:linear-gradient(150deg,#fff,var(--type-tint));border:1px solid var(--line);border-radius:23px;padding:20px 22px;min-height:154px;box-shadow:0 10px 25px #2a548313;color:var(--ink);text-decoration:none;font:inherit;transition:transform .17s,box-shadow .17s}
+.game-type-card:hover,.game-type-card:focus-visible{transform:translateY(-5px);box-shadow:0 16px 30px #2a548323}.game-type-card:active{transform:translateY(0)}.game-type-card strong{font-size:29px;line-height:1.2}.game-type-card span{color:var(--muted);font-size:13px}.game-type-card .game-type-link{margin-top:auto;font-weight:700;color:#2b5695}.game-type-2d{--type-tint:#e2edff}.game-type-flat{--type-tint:#eee9ff}.game-type-3d{--type-tint:#e1f4f4}
+.game-hover{position:fixed;z-index:19;width:min(370px,calc(100vw - 20px));padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:white;box-shadow:0 12px 34px #1734572a}.game-hover pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:min(42vh,360px);margin:0;font:inherit;font-size:13px;overscroll-behavior:contain}
+.game-dialog[open]{display:flex;flex-direction:column;overflow:hidden}.game-editor-head,.game-dialog .game-footer{flex:none}.game-editor-body{overflow:auto;min-height:0;overscroll-behavior:contain;padding:0 5px 12px 0}.game-dialog .game-footer{position:static}.game-dialog .game-fields{grid-template-columns:1fr;gap:0}.game-field-row{padding:10px 0;border-bottom:1px solid var(--line)}.game-field-row:last-child{border-bottom:0}.game-quick-form{margin-top:6px}.game-quick-form input{width:min(250px,100%);font-size:12px;padding:5px 8px}.game-quick-note{font-size:12px;color:var(--muted)}
+@media(max-width:650px){.game-type-grid{grid-template-columns:1fr;gap:10px}.game-type-card{min-height:118px}}
+@media(prefers-reduced-motion:reduce){.game-type-card{transition:none}}
+.game-dialog{width:min(740px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto}.game-dialog .result{white-space:pre-wrap;overflow-wrap:anywhere;padding:9px 11px;background:#f4f8ff;border:1px solid var(--line);border-radius:9px;min-height:45px}.game-dialog section,.game-dialog details{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.game-dialog h3{margin-bottom:7px}.game-dialog summary{cursor:pointer;color:#315d9c;font-size:13px;font-weight:700}.game-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.game-warning{color:#805411}.game-dialog select{max-width:100%}.game-dialog .game-status{margin:5px 0;min-height:1.4em}.game-source{margin-top:6px}.game-footer{position:sticky;bottom:-20px;padding:8px 0;background:white;z-index:1;border-top:1px solid var(--line)}.game-asset-label{color:var(--muted);font-size:12px;font-weight:700}.game-content{margin-top:12px}.game-empty{margin-bottom:0}@media(max-width:650px){.game-project,.game-fields{grid-template-columns:1fr}.game-dialog{padding:14px}.game-footer{bottom:-14px}}
+</style>
+<aside aria-label="工作台导航">
+  <div class="brand"><span class="logo" aria-hidden="true">✦</span>PromptFlows</div>
+  <nav class="nav-stack"><a class="workspace-link" href="#workspace" aria-current="page"><span class="nav-icon" aria-hidden="true">▤</span>工作台</a>
+  <a class="workspace-link" href="#gamePage"><span class="nav-icon" aria-hidden="true">◈</span>游戏素材</a>
+  <a class="workspace-link" href="#termsPage"><span class="nav-icon" aria-hidden="true">◇</span>词库管理</a>
+  <a class="workspace-link" href="#collectionPage"><span class="nav-icon" aria-hidden="true">☆</span>提示词集</a></nav>
+</aside>
+<div class="shell">
+<div id="gameStoragePanel" class="game-storage-bar" hidden>
+  <span id="gameStorageStatus" class="muted" role="status">正在读取本机工作流…</span>
+  <div class="cluster"><button class="btn quiet" id="gameStorageRetry" hidden>重试保存</button>
+    <button class="btn quiet" id="gameStorageReload" hidden>加载本机版本</button>
+    <button class="btn" id="gameMigrate" hidden>导入浏览器旧工作流</button>
+    <button class="btn" id="gameWorkspaceExport">导出全部工作流</button>
+    <button class="btn" id="gameBackups">备份与恢复</button></div>
+</div>
+<main id="workspace">
+  <div class="intro">
+    <div class="intro-heading">
+      <h1>今天想创作什么？</h1>
+      <div class="mode-switch" role="group" aria-label="创作类型">
+        <button type="button" data-mode="image">图片</button>
+        <button type="button" data-mode="video">视频</button>
+      </div>
+    </div>
+    <p id="pageHint"></p>
+    <p>主体与动作/状态 + 视角与构图 + 美术风格与材质 + 光照与背景 + 引擎/导出约束</p>
+  </div>
+  <section class="card" aria-labelledby="ideaLabel">
+    <div class="section-head"><h2><label id="ideaLabel" for="idea">创作想法</label></h2><div class="cluster"><button class="btn quiet" id="clearIdea" disabled>清空想法</button><button class="btn quiet" id="reset">新建草稿</button></div></div>
+    <textarea id="idea" rows="3" maxlength="4000" placeholder="例如：雨夜街头，一位紫色齐肩发的女孩经过亮着灯的店面。"></textarea>
+  </section>
+  <section class="card preview" aria-labelledby="previewTitle">
+    <div class="section-head">
+      <div class="cluster"><h2 id="previewTitle">预览</h2><span id="draftFlag" class="draft-flag" hidden>临时预览</span><span id="copyStatus" class="copy-state" role="status"></span></div>
+      <div class="cluster"><button class="btn" data-copy="positive" hidden>复制正向</button><button class="btn" data-copy="negative" hidden>复制负面</button><button class="btn" id="savePrompt" disabled>保存成品</button><button class="btn primary" data-copy="combined">复制提示词</button></div>
+    </div>
+    <pre id="positive" class="result"></pre>
+    <p id="negativeOutput" class="negative-output" hidden></p>
+  </section>
+  <section class="card" id="dimensions">
+    <div class="section-head"><h2>优化维度</h2></div>
+    <div id="dimensionButtons" class="cluster" aria-label="优化维度"></div>
+    <div class="edit-area">
+      <label class="label" for="dimensionValue" id="dimensionLabel"></label>
+      <textarea id="dimensionValue" rows="2" maxlength="1000"></textarea>
+      <div class="toolbar"><span id="editStatus" class="muted" role="status"></span><div class="cluster edit-actions"><button class="btn quiet" id="addToLibrary">添加到词库</button><button class="btn quiet" id="clearDimension">清空</button><button class="btn" id="restoreDimension">恢复已保存</button><button class="btn primary" id="commit">确认</button></div></div>
+    </div>
+    <div class="library">
+      <div class="section-head"><h3 id="libraryTitle">词库</h3><input type="search" class="search" id="search" placeholder="搜索当前词库" aria-label="搜索当前词库"></div>
+      <div class="cluster" id="categories" aria-label="词库分类"></div>
+      <div class="library-body" id="terms"></div>
+    </div>
+  </section>
+</main>
+
+<main id="gamePage" hidden>
+  <div class="intro"><h1>游戏素材</h1><p>选择工作流类型，进入对应的创作空间。</p></div>
+  <div class="game-type-grid">
+    <a class="game-type-card game-type-2d" href="#game2d"><strong>2D</strong><span>角色、八方动作与精灵图</span><span class="game-type-link">进入工作流 →</span></a>
+    <button class="game-type-card game-type-flat" type="button" data-game-placeholder="2.5D"><strong>2.5D</strong><span>等距视角与分层场景</span><span class="game-type-link">待开放</span></button>
+    <button class="game-type-card game-type-3d" type="button" data-game-placeholder="3D"><strong>3D</strong><span>建模参考与材质规范</span><span class="game-type-link">待开放</span></button>
+  </div>
+  <p id="gameTypeStatus" class="muted spaced" role="status"></p>
+  <section class="game-gallery" aria-labelledby="gameGalleryTitle"><h2 id="gameGalleryTitle">收藏与示例</h2><div class="game-gallery-grid" id="gameGallery"></div></section>
+</main>
+<main id="game2d" hidden>
+  <div class="intro">
+    <div class="intro-heading"><h1>2D 工作流</h1><a class="btn quiet" href="#gamePage">切换工作流类型</a></div>
+    <div class="cluster game-project-actions">
+      <button class="btn primary" id="gameNewProject">新建工作流</button>
+      <button class="btn" id="gameImport">导入 JSON</button><input type="file" id="gameFile" accept=".json,application/json" hidden>
+      <button class="btn" id="gameResume" hidden>继续当前草稿</button>
+    </div>
+    <p id="gameLibraryStatus" class="muted" role="status"></p>
+  </div>
+  <section id="gameHistory" class="card"><h2>已保存的工作流</h2><div id="gameHistoryItems"></div></section>
+</main>
+<main id="gameEdit" hidden>
+  <div class="intro">
+    <div class="intro-heading"><h1 id="gameBoardTitle">2D 角色工作流</h1>
+      <div class="cluster"><button class="btn quiet" id="gameHistoryBack">工作流列表</button><button class="btn" id="gameExport">导出 JSON</button><button class="btn primary" id="gameSaveProject">保存工作流</button></div>
+    </div>
+    <p id="gameStatus" class="muted" role="status"></p>
+  </div>
+  <section class="card" aria-labelledby="gameProjectTitle">
+    <h2 id="gameProjectTitle">项目设定</h2>
+    <p class="muted">工作流名称用于列表与保存；命名规则会用于抽帧、图集与交付说明。</p>
+    <div id="gameWorkflowFields" class="game-project"></div>
+    <div id="gameProjectSpec" class="game-spec-grid spaced"></div>
+    <h3 class="spaced">全局创作与素材要求</h3>
+    <p class="muted">所有节点默认继承以下要求；勾选锁定后，节点须保持该项一致。</p>
+    <div id="gameProjectFields" class="game-project"></div>
+  </section>
+  <section class="card">
+    <div class="section-head"><h2>节点画布</h2><button class="btn primary" id="gameNewNode">添加节点</button></div>
+    <div id="gameMenu" class="game-menu" role="menu" aria-label="画布操作" hidden>
+      <button type="button" role="menuitem" id="gameMenuAdd">新建节点</button>
+      <button type="button" role="menuitem" id="gameMenuType">修改节点类型</button>
+      <button type="button" role="menuitem" id="gameMenuDelete">删除节点</button>
+    </div>
+    <div id="gameEmpty" class="empty-state game-empty">
+      <p>点击「添加节点」，或右键画布开始。</p>
+    </div>
+    <div id="gameCanvasToolbar" class="toolbar game-canvas-toolbar" hidden>
+      <div class="cluster" role="group" aria-label="画布缩放">
+        <button class="btn" id="gameZoomOut" aria-label="缩小">−</button><output id="gameZoomLevel">100%</output>
+        <button class="btn" id="gameZoomIn" aria-label="放大">+</button><button class="btn" id="gameFit">适应画布</button>
+      </div>
+      <span class="muted">连线后实时同步</span>
+    </div>
+    <div id="gameBoardScroll" class="game-board-scroll" tabindex="0" role="region" aria-label="节点画布" hidden>
+      <canvas id="gameLines" aria-hidden="true"></canvas><div id="gameBoard" class="game-board"></div>
+    </div>
+    <p id="gameBoardHint" class="muted" hidden>拖卡片移动节点，点击编辑，右键打开节点菜单。拖空白处平移，滚轮缩放，或从卡片右侧的连线点拖到下游节点。</p>
+  </section>
+</main>
+<dialog id="gameTemplateDialog" aria-labelledby="gameTemplateTitle">
+  <form id="gameTemplateForm">
+    <h2 id="gameTemplateTitle">新建角色工作流</h2>
+    <div id="gameTemplateOptions"></div>
+    <div class="toolbar"><button type="button" class="btn" data-close="gameTemplateDialog">取消</button><button class="btn primary">创建工作流</button></div>
+  </form>
+</dialog>
+<dialog id="gameSaveDialog" aria-labelledby="gameSaveTitle">
+  <form id="gameSaveForm">
+    <h2 id="gameSaveTitle">保存工作流</h2>
+    <label class="label" for="gameSaveName">工作流名称</label><input id="gameSaveName" maxlength="100" required>
+    <div class="toolbar"><span id="gameSaveStatus" class="muted" role="status"></span><div class="cluster"><button type="button" class="btn" data-close="gameSaveDialog">取消</button><button class="btn primary">保存</button></div></div>
+  </form>
+</dialog>
+<dialog id="gameLeaveDialog" aria-labelledby="gameLeaveTitle">
+  <h2 id="gameLeaveTitle">当前工作流有未保存改动</h2>
+  <p>保存后可从历史工作流重新打开。</p>
+  <div class="cluster"><button class="btn" data-close="gameLeaveDialog">取消</button><button class="btn" id="gameDiscard">放弃改动</button><button class="btn primary" id="gameSaveContinue">保存后继续</button></div>
+</dialog>
+<dialog id="gameNewDialog" aria-labelledby="gameNewTitle">
+  <form id="gameNewForm">
+    <h2 id="gameNewTitle">添加节点</h2>
+    <label class="label" for="gameNodeType">节点类型</label><select id="gameNodeType"></select>
+    <label class="label" id="gameObjectLabel" for="gameObject">动作或素材标识</label><input id="gameObject" maxlength="50" placeholder="例如：待机、奔跑、攻击">
+    <div class="toolbar"><span id="gameNewStatus" class="muted" role="status"></span><div class="cluster"><button type="button" class="btn" data-close="gameNewDialog">取消</button><button class="btn primary" id="gameSubmitNode">创建节点</button></div></div>
+  </form>
+</dialog>
+<div id="gameHover" class="game-hover" role="region" aria-label="节点提示词预览" hidden>
+  <div class="section-head"><h3 id="gameHoverTitle"></h3><span class="badge">实时预览</span></div>
+  <pre id="gameHoverText"></pre>
+</div>
+<dialog id="gameEditor" class="game-dialog" aria-labelledby="gameEditorTitle">
+  <div class="section-head game-editor-head"><div class="cluster"><h2 id="gameEditorTitle"></h2><span id="gameFormat" class="badge"></span></div><button class="btn" data-close="gameEditor">关闭</button></div>
+  <div class="game-editor-body">
+  <div class="toolbar game-source"><div class="cluster"><label class="label" for="gameSource">直接上游</label><select id="gameSource"></select></div></div>
+  <p id="gameUpstreamStatus" class="muted game-status" role="status"></p>
+  <details id="gameUpstream"><summary>查看实时同步的上游内容</summary><pre id="gameUpstreamText" class="result"></pre></details>
+  <details id="gameSavedOutput" hidden><summary id="gameSavedTitle">查看已确认成品</summary><pre id="gameSavedText" class="result"></pre></details>
+  <section aria-labelledby="gameInheritanceTitle"><h3 id="gameInheritanceTitle">全局要求的继承与覆盖</h3>
+    <p class="muted">默认沿用最近的上游设置。选择「当前节点覆盖」可修改或清空该项，并同步到当前分支。</p>
+    <div id="gameAssetOverrides" class="game-fields"></div>
+    <div id="gameInheritanceIssues" class="game-validation" role="status"></div>
+  </section>
+  <section aria-labelledby="gamePreviewTitle">
+    <div class="section-head"><h3 id="gamePreviewTitle">实时预览</h3><button type="button" class="btn" id="gameVersions">版本与对比</button><div class="cluster"><button class="btn" id="gameCopy">复制预览</button></div></div>
+    <div id="gameDirections" class="cluster" role="group" aria-label="动作朝向"></div>
+    <pre id="gameResult" class="result game-content"></pre>
+  </section>
+  <section id="gameSpecSection" aria-labelledby="gameSpecTitle"><h3 id="gameSpecTitle">当前步骤的制作要求</h3>
+    <p class="muted">仅用于当前步骤；已有同类上游要求时，留空沿用。自由描述需自行核对。</p>
+    <div id="gameNodeSpec" class="game-spec-grid"></div>
+    <div id="gameSpecIssues" class="game-validation" role="status"></div>
+  </section>
+  <section aria-labelledby="gameProductionTitle"><h3 id="gameProductionTitle">外部制作与验收</h3>
+    <p class="muted" id="gameProductionCurrent"></p>
+    <div id="gameProductionStates" class="cluster" role="group" aria-label="外部制作状态"></div>
+    <div id="gameArtifactRows"></div>
+    <div class="game-artifact-form">
+      <label>产物类型<select id="gameArtifactKind"></select></label>
+      <label>产物名称<input id="gameArtifactName" maxlength="200" placeholder="例如：run_N.mp4"></label>
+      <label>路径或链接<input id="gameArtifactLocation" maxlength="2000" placeholder="视频、帧目录或图集的位置"></label>
+      <label>备注<input id="gameArtifactNote" maxlength="2000" placeholder="方向、版本或制作说明"></label>
+      <button class="btn" id="gameArtifactAdd" type="button">添加产物记录</button>
+    </div>
+    <p class="muted">这里保存产物的位置与描述，回填后会传入下游提示词。</p>
+    <div id="gameProductionChecks"></div>
+    <label class="label" for="gameProductionReview">验收记录</label><textarea id="gameProductionReview" rows="2" maxlength="2000" placeholder="记录人工检查结果"></textarea>
+    <div class="toolbar spaced"><span id="gameProductionStatus" class="muted" role="status"></span><button class="btn" id="gameProductionSave" type="button">保存制作进度</button></div>
+  </section>
+  <section aria-labelledby="gameImageTitle">
+    <div class="section-head"><h3 id="gameImageTitle">成品图片</h3><div class="cluster">
+      <input type="file" id="gameImageFile" accept="image/png,image/jpeg,image/webp" hidden>
+      <button class="btn" id="gameImageAdd">添加图片</button><button class="btn quiet" id="gameImageRemove" hidden>移除图片</button>
+    </div></div>
+    <img id="gameImagePreview" class="game-image-preview" alt="节点成品缩略图" hidden><p id="gameImageStatus" class="muted" role="status"></p>
+  </section>
+  <section><h3>游戏素材专用约束</h3><div id="gameNodeFields" class="game-fields"></div></section>
+  <details open>
+    <summary>通用优化维度</summary>
+    <div id="gameGeneralButtons" class="cluster spaced" role="group" aria-label="节点通用维度"></div>
+    <label class="label spaced" for="gameGeneralMode">当前维度的使用方式</label>
+    <select id="gameGeneralMode"><option value="append">补充上游内容</option><option value="inherit">只继承上游</option><option value="replace">替换本分支的同维度内容</option></select>
+    <p id="gameGeneralSource" class="muted"></p>
+    <label id="gameGeneralLabel" class="label spaced" for="gameGeneral"></label><textarea id="gameGeneral" rows="2" maxlength="1000"></textarea>
+    <div id="gameGeneralQuick" class="spaced"></div><div id="gameGeneralTerms" class="library-body"></div>
+  </details>
+  </div>
+  <div class="toolbar game-footer"><span id="gameEditorStatus" class="muted" role="status"></span><div class="cluster"><button class="btn quiet" id="gameDelete">删除节点</button><button class="btn primary" id="gamePublish">确认并保存</button></div></div>
+</dialog>
+
+<dialog id="gameVersionsDialog" class="game-dialog" aria-labelledby="gameVersionsTitle">
+  <div class="section-head game-editor-head"><h2 id="gameVersionsTitle">成品版本与对比</h2><button class="btn" data-close="gameVersionsDialog">关闭</button></div>
+  <div class="game-editor-body">
+    <div class="game-spec-grid"><label>对比版本<select id="gameVersionFrom"></select></label><label>目标版本<select id="gameVersionTo"></select></label></div>
+    <p id="gameVersionInfo" class="muted"></p>
+    <div id="gameVersionDiff" class="game-diff" aria-label="逐行差异"></div>
+    <details><summary>查看对比版本全文</summary><pre id="gameVersionText" class="result"></pre></details>
+  </div>
+  <div class="toolbar game-footer"><span id="gameVersionStatus" class="muted" role="status"></span><div class="cluster"><button class="btn" id="gameVersionCopy">复制旧稿</button><button class="btn primary" id="gameVersionRestore">恢复为草稿</button></div></div>
+</dialog>
+<dialog id="gameBackupDialog" class="game-dialog" aria-labelledby="gameBackupTitle">
+  <div class="section-head game-editor-head"><h2 id="gameBackupTitle">工作流备份与恢复</h2><button class="btn" data-close="gameBackupDialog">关闭</button></div>
+  <div class="game-editor-body">
+    <p class="muted">保存工作流时自动建立本机备份，保留最近 20 份。备份包含当前草稿、历史工作流、节点成品版本和缩略图。</p>
+    <div class="cluster"><button class="btn" id="gameCheckpoint">立即建立备份</button><button class="btn" id="gameWorkspaceImport">导入完整备份</button><input type="file" id="gameWorkspaceFile" accept=".json,application/json" hidden></div>
+    <p id="gameBackupStatus" class="muted" role="status"></p><div id="gameBackupRows"></div>
+  </div>
+</dialog>
+<main id="termsPage" hidden>
+  <div class="intro"><h1>词库管理</h1><p>整理工作台使用的词条和分类。</p></div>
+  <section class="card">
+    <div class="section-head"><h2>全部词条</h2><button class="btn primary" id="newTerm">添加词条</button></div>
+    <div class="toolbar" id="termActions">
+      <input id="termSearch" class="manage-filter" type="search" placeholder="搜索词条或分类" aria-label="搜索词条或分类">
+      <div class="cluster"><button class="btn" id="importTerms">导入文件</button><input type="file" id="termFile" accept=".xlsx,.md" hidden><button class="btn" data-export="xlsx">导出 Excel</button><button class="btn" data-export="md">导出 Markdown</button></div>
+    </div>
+    <div class="filter-row"><span class="label">维度</span><div class="cluster" id="termFilters" role="group" aria-label="筛选维度"></div></div>
+    <p class="muted">Excel（.xlsx）使用首个工作表，Markdown（.md）使用表格。两种格式的列名均为「维度、分类、词条」。</p>
+    <p class="muted" id="termStatus" role="status"></p>
+    <p class="counter" id="termCount"></p>
+    <div class="empty-state" id="termEmpty" hidden><p>当前筛选没有匹配的词条。</p><button type="button" class="btn" id="resetTermFilters">清除筛选</button></div>
+    <div class="table-wrap" id="termTable"><table><thead><tr><th scope="col">维度</th><th scope="col">分类</th><th scope="col">词条</th><th scope="col">操作</th></tr></thead><tbody id="termRows"></tbody></table></div>
+  </section>
+</main>
+<main id="collectionPage" hidden>
+  <div class="intro"><h1>提示词集</h1><p>按类型和标签查找可复用的提示词。</p></div>
+  <section class="card">
+    <div class="section-head"><h2>提示词列表</h2><button class="btn primary" id="pastePrompt">粘贴提示词</button></div>
+    <div class="toolbar"><input id="itemSearch" class="manage-filter" type="search" placeholder="搜索提示词内容" aria-label="搜索提示词内容"><span class="counter" id="itemCount"></span></div>
+    <div class="filter-row spaced"><span class="label">类型</span><div class="cluster" id="typeFilters" role="group" aria-label="筛选类型"></div></div>
+    <div class="filter-row"><span class="label">标签</span><div class="cluster" id="tagFilters" role="group" aria-label="筛选标签"></div></div>
+    <div class="empty-state" id="itemEmpty" hidden><p>当前筛选没有匹配的提示词。</p><button type="button" class="btn" id="resetItemFilters">清除筛选</button></div>
+    <p class="muted" id="collectionStatus" role="status"></p>
+    <div id="itemRows"></div>
+  </section>
+</main>
+
+<dialog id="termDialog" aria-labelledby="termDialogTitle">
+  <form id="termForm">
+    <h2 id="termDialogTitle">添加到词库</h2>
+    <label class="label" for="termDimension">维度</label><select id="termDimension" required></select>
+    <label class="label" for="termCategory">分类</label><input id="termCategory" list="knownCategories" maxlength="100" required><datalist id="knownCategories"></datalist>
+    <label class="label" for="termValue">词条</label><input id="termValue" maxlength="100" required>
+    <div class="toolbar"><span id="termDialogStatus" class="muted" role="status"></span><div class="cluster"><button type="button" class="btn" data-close="termDialog">取消</button><button class="btn primary">保存词条</button></div></div>
+  </form>
+</dialog>
+<dialog id="promptDialog" aria-labelledby="promptDialogTitle">
+  <form id="promptForm">
+    <h2 id="promptDialogTitle">保存成品</h2>
+    <label class="label" for="promptBody">内容</label><textarea id="promptBody" rows="5" required maxlength="20000"></textarea>
+    <label class="label" for="promptType">类型</label><select id="promptType"><option value="unknown">未分类</option><option value="image">图片</option><option value="video">视频</option></select>
+    <label class="label" for="promptTags">标签</label><input id="promptTags" maxlength="300" placeholder="用逗号分隔，可直接输入新标签">
+    <div class="cluster spaced"><button class="btn" type="button" id="matchTags">匹配已有标签</button><span class="muted" id="matchedStatus" role="status"></span></div>
+    <div class="cluster spaced" id="knownTags" aria-label="已有标签"></div>
+    <div class="toolbar"><span id="promptStatus" class="muted" role="status"></span><div class="cluster"><button type="button" class="btn" data-close="promptDialog">取消</button><button class="btn primary">保存成品</button></div></div>
+  </form>
+</dialog>
+</div>
+<script>
+// 基础工作台、词库与提示词集的页面逻辑。
+// 游戏素材模块在本段初始化后，复用底部 promptFlowsGame 暴露的词库与控件方法。
+
+const catalog = {
+  subject: ['主体', {'人物':'少女 成年男性 年长女性 宇航员 舞者 旅行者', '动物':'橘猫 边境牧羊犬 白鹭 赤狐 蝴蝶 水母', '物件':'香水瓶 手工陶杯 复古相机 机械装置 帆布包 首饰'}],
+  hair: ['头发', {'长度':'寸头 超短发 耳下短发 齐下巴 齐肩发 锁骨发 及胸长发 及腰长发', '颜色':'乌黑 深棕 栗棕 亚麻棕 蜂蜜金 银灰 铂金白 紫色 丁香紫 靛蓝 酒红 玫瑰粉 铜红 渐变挑染', '质感':'丝滑 哑光 柔亮 蓬松 轻盈 湿润 空气感 发丝清晰 自然碎发', '直卷':'自然直发 柔顺直发 发尾内扣 发尾外翻 松散微卷 大波浪 羊毛卷 螺旋卷', '造型':'中分 侧分 空气刘海 齐刘海 高马尾 低马尾 双辫 半扎发 丸子头 编发盘髻'}],
+  scene: ['场景', {'自然':'雾中森林 海边悬崖 荒原 雪山脚下 森林溪流 沙丘', '城市':'雨夜街头 旧城巷道 玻璃天桥 地铁站 深夜便利店 天台', '室内':'极简摄影棚 木质书房 温室 大窗客厅 展览空间'}],
+  style: ['风格', {'摄影':'纪实摄影 电影剧照 广告摄影 胶片摄影 编辑大片 微距摄影', '插画':'水彩插画 木刻版画 彩铅插画 平涂 海报设计 工笔画', '数字艺术':'等距视角 三维渲染 黏土定格 低多边形 像素艺术 手绘概念图'}],
+  frame: ['构图', {'景别':'超远景 全景 中景 半身特写 大特写 微距', '视角':'平视 俯拍 仰拍 正视 背面视角 过肩视角', '布局':'居中对称 三分构图 引导线 对角线 大面积留白 前景遮挡'}],
+  light: ['光色', {'光线':'清晨散射光 暖色侧光 轮廓逆光 窗边自然光 阴天柔光 高反差 聚光', '色调':'低饱和 雾蓝 冷暖对比 暖米色 黑白 单色系 蓝紫霓虹 青橙色调'}],
+  action: ['动作', {'姿态':'回头看镜头 自然站立 倚靠墙面 单手扶帽 交叉双臂', '动态':'缓步前行 转身跃起 伸手触碰 撑伞过街 风吹起衣摆'}],
+  ratio: ['画幅', {'横向':'16:9 3:2 21:9', '纵向':'9:16 4:5 2:3', '方形':'1:1'}],
+  text: ['文字', {'布局':'标题居中 左对齐 底部副标题 顶部标题', '样式':'粗体无衬线 手写字体 衬线字体 字距宽松 保持原文拼写'}],
+  reference: ['参考图', {'保留':'保留主体造型 保留发型 保留服装 保留原构图 保留相对位置', '调整':'仅替换背景 仅调整光线 仅修改色调 保持其他元素'}],
+  motion: ['镜头运动', {'运镜':'固定机位 缓慢推近 缓慢拉远 横向跟拍 轻微手持 环绕主体 垂直升降', '节奏':'匀速 缓入缓出 逐渐加快 一镜到底'}],
+  sequence: ['动作过程', {'过程':'先静止再转身 从远处缓慢走近 风由弱至强 由虚焦逐渐清晰', '结尾':'停在面部特写 淡出 回到起始位置 主体离开画面'}],
+  sound: ['声音', {'环境':'轻微雨声 落叶声 城市远处车声 海浪声 脚步声', '配乐与对白':'无对白 仅环境音 极简钢琴 轻柔氛围音乐'}],
+  duration: ['时长', {'常用':'4秒 5秒 6秒 8秒 10秒 12秒 15秒'}],
+  negative: ['负面提示词', {'内容':'水印 无关文字 重复主体 背景杂乱 多余道具 意外路人', '画面瑕疵':'过曝 明显噪点 锯齿 过度锐化 大面积模糊 色带', '结构瑕疵':'肢体变形 多余手指 透视错误 面部错位 悬浮物体', '视频瑕疵':'画面闪烁 不自然跳切 主体变形 背景抖动'}],
+};
+const singleChoiceGroups = {
+  hair: new Set(['长度','颜色','直卷']),
+  frame: new Set(['景别','视角']),
+  motion: new Set(['运镜','节奏']),
+};
+const singleChoiceDimensions = new Set(['ratio','duration']);
+
+function chooseTerm(current, word, exclusive) {
+  if (current.includes(word)) return current.filter(value => value !== word);
+  return [...current.filter(value => !exclusive.includes(value)), word];
+}
+
+const videoOnly = new Set(['motion','sequence','sound','duration']);
+const $ = id => document.getElementById(id);
+const storageKey = 'promptflows.draft.v1';
+let saved = {};
+try {
+  const data = JSON.parse(localStorage.getItem(storageKey));
+  if (data && typeof data === 'object') {
+    saved = Object.fromEntries(Object.entries(data).filter(([key,value]) =>
+      (Object.hasOwn(catalog,key) || key === 'target' || key === 'idea') && typeof value === 'string'));
+  }
+} catch {}
+let mode = saved.target === 'video' ? 'video' : 'image';
+let active = 'hair';
+let category = '';
+let result = {};
+let requestId = 0;
+let timer;
+$('idea').value = saved.idea || '';
+
+function makeButton(label, klass, pressed, handler) {
+  const button = document.createElement('button');
+  button.textContent = label;
+  button.className = klass;
+  if (pressed !== null) button.setAttribute('aria-pressed', pressed);
+  button.addEventListener('click', handler);
+  return button;
+}
+function persist() {
+  saved.target = mode === 'video' ? 'video' : 'nano';
+  saved.idea = $('idea').value;
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(saved));
+    return true;
+  } catch { return false; }
+}
+function previewOutput() {
+  const id = ++requestId;
+  clearTimeout(timer);
+  $('copyStatus').textContent = '';
+  document.querySelectorAll('[data-copy]').forEach(button => button.disabled = true);
+  const value = $('dimensionValue').value.trim();
+  const changed = value !== (saved[active] || '').trim();
+  $('draftFlag').hidden = !changed;
+  $('clearIdea').disabled = !$('idea').value;
+  $('clearDimension').disabled = !$('dimensionValue').value;
+  $('restoreDimension').disabled = !changed;
+  $('savePrompt').disabled = true;
+  const data = {...saved, idea:$('idea').value, target:mode === 'video' ? 'video' : 'nano', [active]:value};
+  timer = setTimeout(async () => {
+    try {
+      const response = await fetch('/api/compose', {
+        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
+      });
+      if (!response.ok) throw new Error(response.status);
+      const next = await response.json();
+      if (id !== requestId) return;
+      result = next;
+      $('savePrompt').disabled = !next.combined;
+      $('positive').textContent = result.positive;
+      $('positive').hidden = !result.positive && !!result.negative;
+      $('negativeOutput').hidden = !result.negative;
+      $('negativeOutput').textContent = result.negative ? '负面提示词 · ' + result.negative : '';
+      document.querySelectorAll('[data-copy]').forEach(button => {
+        button.disabled = !result[button.dataset.copy];
+        if (button.dataset.copy !== 'combined') button.hidden = !result.negative;
+      });
+    } catch {
+      if (id === requestId) $('copyStatus').textContent = '预览更新失败，请检查本地服务。';
+    }
+  }, 100);
+}
+function renderDimensions() {
+  const keys = Object.keys(catalog).filter(key => mode === 'video' || !videoOnly.has(key));
+  const buttons = keys.map(key => makeButton(catalog[key][0],
+    saved[key] ? 'dimension confirmed' : 'dimension', active === key, () => {
+      if (selectDimension(key)) $('dimensionButtons').querySelector('[aria-pressed=true]').focus();
+    }));
+  $('dimensionButtons').replaceChildren(...buttons);
+}
+function groups() {
+  const entries = new Map(Object.entries(catalog[active][1]).map(([name,words]) => [name,words.split(' ')]));
+  if (mode !== 'video') entries.delete('视频瑕疵');
+  for (const {key,group,word} of customTerms) {
+    if (key !== active || (mode !== 'video' && group === '视频瑕疵')) continue;
+    if (!entries.has(group)) entries.set(group, []);
+    if (!entries.get(group).includes(word)) entries.get(group).push(word);
+  }
+  return [...entries];
+}
+function renderCategories() {
+  $('categories').replaceChildren(...['', ...groups().map(([name]) => name)].map(name =>
+    makeButton(name || '全部', 'category', category === name, () => {
+      category = name;
+      renderCategories();
+      renderTerms();
+      $('categories').querySelector('[aria-pressed=true]').focus();
+    })));
+}
+function values() {
+  return $('dimensionValue').value.split(/[、，,\n]/).map(value => value.trim()).filter(Boolean);
+}
+function editChanged() {
+  $('editStatus').textContent = $('dimensionValue').value.trim() === (saved[active] || '').trim() ? '' : '有未确认的修改';
+  previewOutput();
+  renderTerms();
+}
+// 根据维度及分类呈现词条，互斥项使用单选替换，其他分类允许补充。
+function renderTerms() {
+  const selected = new Set(values());
+  const query = $('search').value.trim().toLowerCase();
+  const children = [];
+  const available = groups();
+  for (const [name, list] of available) {
+    const exclusive = singleChoiceDimensions.has(active) ? available.flatMap(([,words]) => words) :
+      (singleChoiceGroups[active]?.has(name) ? list : []);
+    if (category && category !== name) continue;
+    const words = list.filter(word => word.toLowerCase().includes(query));
+    if (!words.length) continue;
+    const section = document.createElement('section');
+    const label = document.createElement('div');
+    label.className = 'term-heading';
+    label.textContent = name + (exclusive.length ? ' · 单选' : '');
+    const chips = document.createElement('div');
+    chips.className = 'cluster';
+    for (const word of words) {
+      chips.append(makeButton(word,'chip',selected.has(word), () => {
+        const input = $('dimensionValue');
+        const next = selected.has(word) || exclusive.length ? chooseTerm(values(), word, exclusive).join('、') :
+          [input.value.trim(), word].filter(Boolean).join('、');
+        if (next.length > input.maxLength) {
+          $('editStatus').textContent = '已达到此维度的字数上限';
+          return;
+        }
+        input.value = next;
+        editChanged();
+        Array.from($('terms').querySelectorAll('button')).find(button => button.textContent === word)?.focus();
+      }));
+    }
+    section.append(label,chips);
+    children.push(section);
+  }
+  if (!children.length) {
+    const empty = document.createElement('p');
+    empty.className = 'muted';
+    empty.textContent = '没有匹配词条，可以直接在上方输入。';
+    children.push(empty);
+  }
+  $('terms').replaceChildren(...children);
+}
+function canLeave() {
+  return $('dimensionValue').value.trim() === (saved[active] || '').trim() ||
+    confirm('这个维度有未确认的修改，仍要离开吗？');
+}
+function openDimension() {
+  category = '';
+  $('search').value = '';
+  $('dimensionLabel').textContent = catalog[active][0] + ' · 自定义编辑';
+  $('libraryTitle').textContent = catalog[active][0] + '词库';
+  $('dimensionValue').value = saved[active] || '';
+  $('dimensionValue').placeholder = '点击下方词条，或输入自己的描述。';
+  $('editStatus').textContent = '';
+  renderDimensions();
+  renderCategories();
+  renderTerms();
+}
+function selectDimension(key) {
+  if (key === active) return true;
+  if (!canLeave()) return false;
+  active = key;
+  openDimension();
+  previewOutput();
+  return true;
+}
+function renderMode() {
+  document.querySelectorAll('[data-mode]').forEach(button =>
+    button.setAttribute('aria-pressed', button.dataset.mode === mode));
+  $('pageHint').textContent = mode === 'video' ? '从一个镜头开始，再补上动作、运镜和声音。' :
+    '先写下脑海里的画面，再慢慢补上细节。';
+}
+document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => {
+  if (button.dataset.mode === mode || !canLeave()) return;
+  mode = button.dataset.mode;
+  if (mode === 'image' && videoOnly.has(active)) active = 'hair';
+  persist();
+  renderMode();
+  openDimension();
+  previewOutput();
+}));
+$('idea').addEventListener('input', () => { persist(); previewOutput(); });
+$('dimensionValue').addEventListener('input', editChanged);
+$('search').addEventListener('input', renderTerms);
+$('clearIdea').addEventListener('click', () => {
+  $('idea').value = '';
+  persist();
+  previewOutput();
+  $('idea').focus();
+});
+$('clearDimension').addEventListener('click', () => {
+  $('dimensionValue').value = '';
+  editChanged();
+  $('dimensionValue').focus();
+});
+$('restoreDimension').addEventListener('click', () => {
+  $('dimensionValue').value = saved[active] || '';
+  editChanged();
+  $('dimensionValue').focus();
+});
+$('commit').addEventListener('click', () => {
+  saved[active] = $('dimensionValue').value.trim();
+  $('dimensionValue').value = saved[active];
+  $('editStatus').textContent = persist() ? '已确认并保存' : '已确认，但浏览器无法保存草稿';
+  renderDimensions();
+  renderTerms();
+  previewOutput();
+});
+$('reset').addEventListener('click', () => {
+  if (!confirm('清空当前草稿与所有维度？')) return;
+  saved = {};
+  $('idea').value = '';
+  persist();
+  openDimension();
+  previewOutput();
+  $('idea').focus();
+});
+document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(result[button.dataset.copy]);
+    $('copyStatus').textContent = '已复制';
+  } catch {
+    $('copyStatus').textContent = '无法访问剪贴板，请选中预览文字手动复制。';
+  }
+}));
+const typeLabels = {image:'图片', video:'视频', unknown:'未分类'};
+const builtinTags = {
+  '人像': ['人像','肖像','女孩','人物','半身'],
+  '风景': ['风景','山丘','山谷','山脉','森林','海边','海面','日落','雪山'],
+  '产品': ['产品','香水瓶','静物','商品','包装'],
+  '插画': ['插画','水彩','彩铅','版画'],
+  '电影感': ['电影','胶片','电影感'],
+  '夜景': ['夜景','雨夜','午夜','深夜','霓虹'],
+  '运镜': ['运镜','镜头运动','跟拍','慢推','推近','摇镜'],
+};
+const collectionKey = 'promptflows.collection.v1';
+const termsKey = 'promptflows.terms.v1';
+const readList = key => {
+  try {
+    const data = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(data) ? data : [];
+  } catch { return []; }
+};
+let customTerms = readList(termsKey);
+let collection = readList(collectionKey);
+let activeTag = '';
+let itemType = '';
+let termDimension = '';
+const examplePrompt = {
+  title:'雨夜灯影',
+  type:'image',
+  source:'内置示例',
+  tags:['夜景','人像','电影感'],
+  body:'雨夜街头，一位穿深色风衣的女孩在便利店门前收伞。\n构图：眼平半身，伞面位于画面左侧，远处招牌虚化。\n光线与色彩：暖黄灯光照亮侧脸，潮湿的路面映出冷蓝色霓虹。\n\n画面中请避免：水印、无关文字、重复主体。'
+};
+let editingPrompt = null;
+let editingTerm = null;
+let source = '粘贴';
+const importedAliases = {'光线与色彩':'light','姿态与动作':'action','画面文字':'text','参考图要求':'reference','负面':'negative'};
+const dimensionKeys = Object.keys(catalog);
+
+function writeList(key, data, status) {
+  try {
+    localStorage.setItem(key, JSON.stringify(data));
+    return true;
+  } catch {
+    status.textContent = '浏览器存储不可用或空间不足，修改未保存。';
+    return false;
+  }
+}
+function showPage() {
+  const requested = location.hash.slice(1);
+  const page = ['termsPage','collectionPage','gamePage','game2d','gameEdit'].includes(requested) ? requested : 'workspace';
+  for (const id of ['workspace','termsPage','collectionPage','gamePage','game2d','gameEdit']) $(id).hidden = id !== page;
+  document.querySelectorAll('.workspace-link').forEach(link => {
+    if (link.hash === '#' + (['game2d','gameEdit'].includes(page) ? 'gamePage' : page)) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  });
+  if (page === 'termsPage') renderTermTable();
+  if (page === 'collectionPage') renderCollection();
+}
+window.addEventListener('hashchange', () => { showPage(); window.scrollTo(0,0); });
+
+function optionsFor(select, options) {
+  select.replaceChildren(...options.map(([value,label]) => new Option(label,value)));
+}
+optionsFor($('termDimension'), dimensionKeys.map(key => [key,catalog[key][0]]));
+function renderFilters(container, options, selected, onSelect) {
+  const focusValue = container.contains(document.activeElement) ? document.activeElement.dataset.value : null;
+  container.replaceChildren(...options.map(([value,label]) => {
+    const button = makeButton(label,'category',value === selected,() => onSelect(value));
+    button.dataset.value = value;
+    if (focusValue === value) requestAnimationFrame(() => button.focus());
+    return button;
+  }));
+}
+
+function allTermRows() {
+  const builtin = dimensionKeys.flatMap(key => Object.entries(catalog[key][1]).flatMap(([group, words]) =>
+    words.split(' ').map(word => ({key, group, word, builtin:true}))));
+  return [...builtin, ...customTerms];
+}
+function termKey(word) {
+  return word.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+}
+function findTerm(word, editing = null) {
+  const key = termKey(word);
+  return allTermRows().find(row => row !== editing && termKey(row.word) === key);
+}
+function termLocation(row) {
+  return catalog[row.key][0] + ' / ' + row.group;
+}
+function updateCategories() {
+  const key = $('termDimension').value;
+  const groups = new Set(allTermRows().filter(row => row.key === key).map(row => row.group));
+  $('knownCategories').replaceChildren(...Array.from(groups, group => new Option(group,group)));
+}
+function openTerm(row = {}, editing = null) {
+  editingTerm = editing;
+  $('termDimension').value = row.key || active;
+  $('termCategory').value = row.group || '自定义';
+  $('termValue').value = row.word || '';
+  $('termDialogStatus').textContent = '';
+  updateCategories();
+  $('termDialog').showModal();
+}
+$('termDimension').addEventListener('change', updateCategories);
+$('newTerm').addEventListener('click', () => openTerm({key:termDimension || active}));
+$('addToLibrary').addEventListener('click', () => {
+  const input = $('dimensionValue');
+  const selection = input.value.slice(input.selectionStart,input.selectionEnd).trim();
+  const word = selection || values().find(value => !findTerm(value)) || values()[0] || '';
+  const existing = word && findTerm(word);
+  if (existing) {
+    $('editStatus').textContent = '「' + word + '」已在词库中（' + termLocation(existing) + '）。';
+    return;
+  }
+  openTerm({key:active,group:category || '自定义',word});
+});
+$('termForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const term = {key:$('termDimension').value,group:$('termCategory').value.trim(),word:$('termValue').value.trim()};
+  const status = $('termDialogStatus');
+  if (!term.group || !term.word) {
+    status.textContent = '请输入分类和词条。';
+    return;
+  }
+  const existing = editingTerm && termKey(editingTerm.word) === termKey(term.word) ? null : findTerm(term.word, editingTerm);
+  if (existing) {
+    status.textContent = '已有相同词条（' + termLocation(existing) + '）。';
+    return;
+  }
+  const next = editingTerm ? customTerms.map(row => row === editingTerm ? term : row) : [...customTerms,term];
+  if (!writeList(termsKey,next,status)) return;
+  customTerms = next;
+  $('termDialog').close();
+  renderTermTable();
+  renderCategories();
+  renderTerms();
+  $('editStatus').textContent = '已添加到词库';
+});
+function renderTermTable() {
+  const key = termDimension;
+  const query = $('termSearch').value.trim().toLowerCase();
+  renderFilters($('termFilters'), [['','全部维度'], ...dimensionKeys.map(key => [key,catalog[key][0]])], key, value => {
+    termDimension = value;
+    renderTermTable();
+  });
+  const rows = allTermRows().filter(row => (!key || row.key === key) &&
+    [row.group,row.word,catalog[row.key][0]].some(value => value.toLowerCase().includes(query)));
+  $('termCount').textContent = rows.length + ' 条';
+  $('termEmpty').hidden = rows.length > 0;
+  $('termTable').hidden = rows.length === 0;
+  $('termRows').replaceChildren(...rows.map(row => {
+    const tr = document.createElement('tr');
+    for (const value of [catalog[row.key][0],row.group,row.word]) {
+      tr.insertCell().textContent = value;
+    }
+    const actions = tr.insertCell();
+    if (row.builtin) actions.textContent = '内置';
+    else actions.append(makeButton('编辑','btn quiet',null,() => openTerm(row,row)),
+      makeButton('删除','btn quiet',null,() => {
+        if (!confirm('删除词条「' + row.word + '」？')) return;
+        const next = customTerms.filter(term => term !== row);
+        if (!writeList(termsKey,next,$('termStatus'))) return;
+        customTerms = next;
+        if (!groups().some(([name]) => name === category)) category = '';
+        renderCategories();
+        renderTerms();
+        renderTermTable();
+      }));
+    return tr;
+  }));
+}
+$('resetTermFilters').addEventListener('click',() => {
+  termDimension = '';
+  $('termSearch').value = '';
+  renderTermTable();
+  $('termSearch').focus();
+});
+$('termSearch').addEventListener('input',renderTermTable);
+$('importTerms').addEventListener('click',() => $('termFile').click());
+async function transfer(action, kind, body) {
+  const response = await fetch('/api/terms/' + action + '/' + kind, {
+    method:'POST',headers:{'Content-Type':action === 'import' ? 'application/octet-stream' : 'application/json'},body
+  });
+  if (!response.ok) {
+    const detail = await response.json().catch(() => ({}));
+    throw new Error(detail.error || '文件处理失败，请检查本地服务和文件格式。');
+  }
+  return response;
+}
+$('termFile').addEventListener('change', async () => {
+  const file = $('termFile').files[0];
+  $('termFile').value = '';
+  if (!file) return;
+  const status = $('termStatus');
+  const kind = file.name.split('.').pop().toLowerCase();
+  if (!['md','xlsx'].includes(kind) || file.size > 2000000) {
+    status.textContent = '请选择 2 MB 以内的 .xlsx 或 .md 文件。';
+    return;
+  }
+  try {
+    const response = await transfer('import',kind,file);
+    const incoming = await response.json();
+    const next = [...customTerms];
+    const known = new Set(allTermRows().map(row => termKey(row.word)));
+    let added = 0, duplicates = 0, unknown = 0;
+    for (const [dimension,group,word] of incoming) {
+      const key = dimensionKeys.find(item => item === dimension || catalog[item][0] === dimension) ||
+        (Object.hasOwn(importedAliases,dimension) ? importedAliases[dimension] : null);
+      if (!key) { unknown++; continue; }
+      const term = {key,group,word};
+      const signature = termKey(term.word);
+      if (known.has(signature)) { duplicates++; continue; }
+      known.add(signature);
+      next.push(term);
+      added++;
+    }
+    if (!writeList(termsKey,next,status)) return;
+    customTerms = next;
+    renderTermTable();
+    renderCategories();
+    renderTerms();
+    status.textContent = '已导入 ' + added + ' 条，跳过重复 ' + duplicates + ' 条、未知维度 ' + unknown + ' 条。';
+  } catch (error) { status.textContent = error.message; }
+});
+document.querySelectorAll('[data-export]').forEach(button => button.addEventListener('click',async () => {
+  const kind = button.dataset.export;
+  const rows = allTermRows().map(({key,group,word}) => [catalog[key][0],group,word]);
+  try {
+    const response = await transfer('export',kind,JSON.stringify(rows));
+    const url = URL.createObjectURL(await response.blob());
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'PromptFlows-词库.' + kind;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url),1000);
+    $('termStatus').textContent = '已生成导出文件。';
+  } catch (error) { $('termStatus').textContent = error.message; }
+}));
+
+function uniqueTags(text) {
+  return [...new Set(text.split(/[,，、\n]+/).map(value => value.trim()).filter(Boolean))];
+}
+function tagsFromCollection() {
+  return [...new Set([...Object.keys(builtinTags),...collection.flatMap(item => item.tags)])];
+}
+// 只识别提示词开头的生成指令来归类，收藏正文使用文本显示。
+function inferPrompt(text) {
+  const normalized = text.trim();
+  const [first, ...rest] = normalized.split(/\r?\n/);
+  const directive = /^(?:请\s*)?(?:生成|创作|创建|制作)(?:一[张段幅个部支条]|一个)?(?:符合以下画面要求的)?(图片|图像|视频|短片|动画)(?=$|[，。！？：:、\s])/;
+  const match = first.match(directive);
+  if (!match) return {type:'unknown',body:normalized};
+  const type = /视频|短片|动画/.test(match[1]) ? 'video' : 'image';
+  const generated = ['生成一张图片。','创作一张符合以下画面要求的图片。','生成一段视频，保持主体与场景在镜头中的连贯性。'];
+  const remainder = generated.includes(first) ? '' : first.slice(match[0].length).replace(/^[，。！？：:、\s]+/,'');
+  return {type,body:[remainder,...rest].filter(Boolean).join('\n').trim()};
+}
+function autoTags() {
+  const body = $('promptBody').value.toLowerCase();
+  const existing = uniqueTags($('promptTags').value);
+  const matched = tagsFromCollection().filter(tag => {
+    const words = Object.hasOwn(builtinTags,tag) ? builtinTags[tag] : [tag];
+    return words.some(word => body.includes(word.toLowerCase()));
+  });
+  $('promptTags').value = [...new Set([...existing,...matched])].join('，');
+  $('matchedStatus').textContent = matched.length ? '匹配到 ' + matched.length + ' 个标签' : '未匹配到已有标签';
+  renderKnownTags();
+}
+function renderKnownTags() {
+  const selected = uniqueTags($('promptTags').value);
+  $('knownTags').replaceChildren(...tagsFromCollection().map(tag =>
+    makeButton(tag,'chip',selected.includes(tag),() => {
+      $('promptTags').value = (selected.includes(tag) ? selected.filter(value => value !== tag) : [...selected,tag]).join('，');
+      renderKnownTags();
+    })));
+}
+function openPrompt(text, origin, item = null) {
+  editingPrompt = item;
+  source = origin;
+  const info = item || inferPrompt(text);
+  $('promptBody').value = info.body;
+  $('promptType').value = info.type === 'unknown' && origin === '工作台' && !item ? mode : info.type;
+  $('promptTags').value = item ? item.tags.join('，') : '';
+  $('promptStatus').textContent = '';
+  $('matchedStatus').textContent = '';
+  $('promptDialogTitle').textContent = item ? '编辑收藏' : origin === '工作台' ? '保存成品' : '粘贴提示词';
+  if (item || !text) renderKnownTags();
+  else autoTags();
+  $('promptDialog').showModal();
+}
+$('savePrompt').addEventListener('click',() => openPrompt(result.combined,'工作台'));
+$('pastePrompt').addEventListener('click',() => openPrompt('','粘贴'));
+$('matchTags').addEventListener('click',autoTags);
+$('promptTags').addEventListener('change',renderKnownTags);
+$('promptBody').addEventListener('blur',() => {
+  if (source !== '粘贴' || editingPrompt || $('promptType').value !== 'unknown') return;
+  const info = inferPrompt($('promptBody').value);
+  if (info.type !== 'unknown' && info.body) $('promptType').value = info.type;
+});
+$('promptForm').addEventListener('submit',event => {
+  event.preventDefault();
+  const info = editingPrompt ? {body:$('promptBody').value.trim(),type:'unknown'} : inferPrompt($('promptBody').value);
+  const status = $('promptStatus');
+  if (!info.body) { status.textContent = '请填写要收藏的内容。'; return; }
+  const type = $('promptType').value === 'unknown' ? info.type : $('promptType').value;
+  const item = {id:editingPrompt?.id || crypto.randomUUID(), body:info.body, type, source,
+    tags:uniqueTags($('promptTags').value)};
+  const next = editingPrompt ? collection.map(old => old.id === item.id ? item : old) : [item,...collection];
+  if (!writeList(collectionKey,next,status)) return;
+  collection = next;
+  $('promptDialog').close();
+  if (source === '工作台' && !editingPrompt) $('copyStatus').textContent = '已存入提示词集';
+  renderCollection();
+});
+function renderCollection() {
+  const query = $('itemSearch').value.trim().toLowerCase();
+  const tags = tagsFromCollection();
+  if (!tags.includes(activeTag)) activeTag = '';
+  renderFilters($('typeFilters'), [['','全部类型'], ...Object.entries(typeLabels)], itemType, value => {
+    itemType = value;
+    renderCollection();
+  });
+  renderFilters($('tagFilters'), [['','全部标签'], ...tags.map(tag => [tag,tag])], activeTag, value => {
+    activeTag = value;
+    renderCollection();
+  });
+  const visible = [...collection, examplePrompt].filter(item => (!itemType || item.type === itemType) &&
+    (!activeTag || item.tags.includes(activeTag)) &&
+    [item.title || '',item.body,...item.tags].some(value => value.toLowerCase().includes(query)));
+  const onlyExamples = visible.length === 1 && visible[0] === examplePrompt;
+  $('itemCount').textContent = onlyExamples ? '1 条示例' : visible.length + ' 条';
+  $('itemEmpty').hidden = visible.length > 0;
+  $('itemRows').replaceChildren();
+  for (const item of visible) {
+    const card = document.createElement('article');
+    card.className = item === examplePrompt ? 'collection-item example' : 'collection-item';
+    const header = document.createElement('div');
+    header.className = 'toolbar';
+    const meta = document.createElement('div');
+    meta.className = 'cluster';
+    const sourceLabel = document.createElement('span');
+    sourceLabel.className = 'badge';
+    sourceLabel.textContent = typeLabels[item.type] + ' · ' + item.source;
+    meta.append(sourceLabel,...item.tags.map(tag => makeButton(tag,'chip',null,() => {
+      activeTag = tag;
+      renderCollection();
+    })));
+    const actions = document.createElement('div');
+    actions.className = 'cluster';
+    actions.append(makeButton('复制','btn',null,async () => {
+      try {
+        await navigator.clipboard.writeText(item.body);
+        $('collectionStatus').textContent = '已复制';
+      } catch { $('collectionStatus').textContent = '无法访问剪贴板，请选中内容手动复制。'; }
+    }));
+    if (item !== examplePrompt) actions.append(makeButton('编辑','btn',null,() => openPrompt('',item.source,item)),
+    makeButton('删除','btn quiet',null,() => {
+      if (!confirm('删除这条提示词集？')) return;
+      const next = collection.filter(row => row.id !== item.id);
+      if (!writeList(collectionKey,next,$('collectionStatus'))) return;
+      collection = next;
+      renderCollection();
+    }));
+    header.append(meta,actions);
+    const body = document.createElement('pre');
+    body.className = 'result';
+    body.textContent = item.body;
+    card.append(header);
+    if (item.title) {
+      const title = document.createElement('h3');
+      title.className = 'example-title';
+      title.textContent = item.title;
+      card.append(title);
+    }
+    card.append(body);
+    $('itemRows').append(card);
+  }
+}
+$('resetItemFilters').addEventListener('click',() => {
+  itemType = '';
+  activeTag = '';
+  $('itemSearch').value = '';
+  renderCollection();
+  $('itemSearch').focus();
+});
+$('itemSearch').addEventListener('input',renderCollection);
+document.querySelectorAll('[data-close]').forEach(button =>
+  button.addEventListener('click',() => $(button.dataset.close).close()));
+showPage();
+
+renderMode();
+openDimension();
+previewOutput();
+window.promptFlowsGame = { $, catalog, allTermRows, chooseTerm, singleChoiceGroups,
+  singleChoiceDimensions, makeButton, optionsFor };
+</script>
+<script type="module" src="/game-workflow.mjs"></script>
+</html>
