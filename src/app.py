@@ -11,6 +11,7 @@ from xml.etree.ElementTree import ParseError
 from openpyxl.utils.exceptions import InvalidFileException
 
 from workflow_store import WorkflowStore, RevisionConflict
+from artwork_store import ArtworkStore
 
 from term_files import read_terms, write_terms
 
@@ -55,33 +56,76 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         request_path = urlsplit(self.path).path
-        if request_path.startswith("/api/workspaces/"):
+        if request_path == "/api/artwork/terms":
+            self.artwork_terms_request()
+            return
+        if request_path.startswith(("/api/workspaces/", "/api/artwork/workspaces/")):
             self.workspace_request()
             return
         if request_path == "/":
             self.send_content(200, (ROOT / "index.html").read_bytes(), "text/html; charset=utf-8")
-        elif request_path in {"/game-model.mjs", "/game-workflow.mjs", "/game-canvas.mjs", "/game-spec.mjs", "/game-storage.mjs"}:
+        elif request_path in {"/game-model.mjs", "/game-workflow.mjs", "/game-canvas.mjs", "/game-spec.mjs", "/game-storage.mjs",
+                              "/artwork-model.mjs", "/artwork-workflow.mjs"}:
             self.send_content(200, (ROOT / request_path[1:]).read_bytes(), "text/javascript; charset=utf-8")
+        elif request_path == "/artwork-spec.json":
+            self.send_content(200, (ROOT / request_path[1:]).read_bytes(), "application/json; charset=utf-8")
+        elif request_path == "/artwork.css":
+            self.send_content(200, (ROOT / request_path[1:]).read_bytes(), "text/css; charset=utf-8")
         else:
             self.send_error(404)
 
     def do_PUT(self):
-        self.workspace_request()
+        if urlsplit(self.path).path.startswith("/api/artwork/terms/"):
+            self.artwork_terms_request()
+        else:
+            self.workspace_request()
+
+    def do_DELETE(self):
+        if urlsplit(self.path).path.startswith("/api/artwork/terms/"):
+            self.artwork_terms_request()
+        else:
+            self.send_error(404)
+
+    def artwork_terms_request(self):
+        try:
+            store = self.server.artwork_store
+            if self.command == "GET":
+                result = store.terms()
+            elif self.command == "DELETE":
+                result = store.delete_term(int(urlsplit(self.path).path.rsplit("/", 1)[-1]))
+            else:
+                if self.headers.get_content_type() != "application/json":
+                    self.send_error(415)
+                    return
+                size = int(self.headers.get("Content-Length", "0"))
+                if not 0 < size <= 32000:
+                    raise ValueError("词库请求体积无效。")
+                term_id = int(urlsplit(self.path).path.rsplit("/", 1)[-1]) if self.command == "PUT" else None
+                result = store.add_term(json.loads(self.rfile.read(size)), term_id)
+            self.send_content(200, json.dumps(result, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+        except (ValueError, UnicodeError) as error:
+            self.send_content(400, json.dumps({"error": str(error)}, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+        except sqlite3.Error:
+            self.send_content(503, '{"error":"原画词库数据库暂时不可用。"}'.encode("utf-8"), "application/json; charset=utf-8")
 
     def workspace_request(self):
         """分派工作区读写和备份请求，冲突返回 409，存储异常返回 503。"""
         try:
             parts = urlsplit(self.path).path.strip("/").split("/")
+            store = self.server.workflow_store
+            if parts[:3] == ["api", "artwork", "workspaces"]:
+                store = self.server.artwork_store
+                parts.pop(1)
             if len(parts) < 3 or parts[:2] != ["api", "workspaces"]:
                 self.send_error(404)
                 return
             workspace = parts[2]
             if self.command == "GET" and len(parts) == 3:
-                result = self.server.workflow_store.read(workspace)
+                result = store.read(workspace)
             elif self.command == "GET" and len(parts) == 4 and parts[3] == "backups":
-                result = self.server.workflow_store.backups(workspace)
+                result = store.backups(workspace)
             elif self.command == "GET" and len(parts) == 5 and parts[3] == "backups":
-                result = self.server.workflow_store.backup(workspace, int(parts[4]))
+                result = store.backup(workspace, int(parts[4]))
             elif self.command == "PUT" and len(parts) == 3:
                 if self.headers.get_content_type() != "application/json":
                     self.send_error(415)
@@ -95,7 +139,7 @@ class Handler(BaseHTTPRequestHandler):
                 reason = body.get("reason", "手动备份")
                 if not isinstance(reason, str):
                     raise ValueError("备份说明格式无效。")
-                result = self.server.workflow_store.write(workspace, body.get("revision"), body.get("state"),
+                result = store.write(workspace, body.get("revision"), body.get("state"),
                                                           body.get("checkpoint", False), reason)
             else:
                 self.send_error(404)
@@ -113,6 +157,9 @@ class Handler(BaseHTTPRequestHandler):
                               "application/json; charset=utf-8")
 
     def do_POST(self):
+        if urlsplit(self.path).path == "/api/artwork/terms":
+            self.artwork_terms_request()
+            return
         if self.path in {"/api/terms/import/md", "/api/terms/import/xlsx",
                          "/api/terms/export/md", "/api/terms/export/xlsx"}:
             self.transfer_terms()
@@ -171,5 +218,7 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     print("PromptFlows: http://127.0.0.1:8765", flush=True)
     with ThreadingHTTPServer(("127.0.0.1", 8765), Handler) as server:
-        server.workflow_store = WorkflowStore(os.environ.get("PROMPTFLOWS_DATA_DIR", ROOT.parent / "data"))
+        data_dir = Path(os.environ.get("PROMPTFLOWS_DATA_DIR", ROOT.parent / "data"))
+        server.workflow_store = WorkflowStore(data_dir)
+        server.artwork_store = ArtworkStore(data_dir / "artwork")
         server.serve_forever()

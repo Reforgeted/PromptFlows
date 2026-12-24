@@ -48,6 +48,7 @@ aside{position:fixed;inset:0 auto 0 0;width:218px;background:#f9fbff;border-righ
 @media(prefers-reduced-motion:reduce){.game-type-card{transition:none}}
 .game-dialog{width:min(740px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto}.game-dialog .result{white-space:pre-wrap;overflow-wrap:anywhere;padding:9px 11px;background:#f4f8ff;border:1px solid var(--line);border-radius:9px;min-height:45px}.game-dialog section,.game-dialog details{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.game-dialog h3{margin-bottom:7px}.game-dialog summary{cursor:pointer;color:#315d9c;font-size:13px;font-weight:700}.game-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.game-warning{color:#805411}.game-dialog select{max-width:100%}.game-dialog .game-status{margin:5px 0;min-height:1.4em}.game-source{margin-top:6px}.game-footer{position:sticky;bottom:-20px;padding:8px 0;background:white;z-index:1;border-top:1px solid var(--line)}.game-asset-label{color:var(--muted);font-size:12px;font-weight:700}.game-content{margin-top:12px}.game-empty{margin-bottom:0}@media(max-width:650px){.game-project,.game-fields{grid-template-columns:1fr}.game-dialog{padding:14px}.game-footer{bottom:-14px}}
 </style>
+<link rel="stylesheet" href="/artwork.css">
 <aside aria-label="工作台导航">
   <div class="brand"><span class="logo" aria-hidden="true">✦</span>PromptFlows</div>
   <nav class="nav-stack"><a class="workspace-link" href="#workspace" aria-current="page"><span class="nav-icon" aria-hidden="true">▤</span>工作台</a>
@@ -107,6 +108,7 @@ aside{position:fixed;inset:0 auto 0 0;width:218px;background:#f9fbff;border-righ
 <main id="gamePage" hidden>
   <div class="intro"><h1>游戏素材</h1><p>选择工作流类型，进入对应的创作空间。</p></div>
   <div class="game-type-grid">
+    <a class="game-type-card game-type-artwork" href="#artworkList"><strong>原画</strong><span>人物角色、物品与特效原图</span><span class="game-type-link">进入原画工作流 →</span></a>
     <a class="game-type-card game-type-2d" href="#game2d"><strong>2D</strong><span>角色、八方动作与精灵图</span><span class="game-type-link">进入工作流 →</span></a>
     <button class="game-type-card game-type-flat" type="button" data-game-placeholder="2.5D"><strong>2.5D</strong><span>等距视角与分层场景</span><span class="game-type-link">待开放</span></button>
     <button class="game-type-card game-type-3d" type="button" data-game-placeholder="3D"><strong>3D</strong><span>建模参考与材质规范</span><span class="game-type-link">待开放</span></button>
@@ -114,6 +116,64 @@ aside{position:fixed;inset:0 auto 0 0;width:218px;background:#f9fbff;border-righ
   <p id="gameTypeStatus" class="muted spaced" role="status"></p>
   <section class="game-gallery" aria-labelledby="gameGalleryTitle"><h2 id="gameGalleryTitle">收藏与示例</h2><div class="game-gallery-grid" id="gameGallery"></div></section>
 </main>
+<main id="artworkList" hidden>
+  <div class="intro"><div class="intro-heading"><h1>原画工作流</h1><a class="btn quiet" href="#gamePage">切换工作流类型</a></div>
+    <p>选择已有工作流，或新建一张原画创作画布。</p>
+    <div class="artwork-project-bar"><button class="btn primary" id="artworkListNew">新建工作流</button><span id="artworkListStorage" class="muted" role="status">正在读取本机数据库…</span></div>
+  </div>
+  <section class="card"><div class="section-head"><h2>我的工作流</h2></div><div id="artworkProject" class="artwork-project-list"></div></section>
+</main>
+<main id="artworkPage" hidden>
+  <div class="intro artwork-heading">
+    <div class="intro-heading"><h1 id="artworkProjectTitle">原画创作工作流</h1><a class="btn quiet" href="#gamePage">切换工作流类型</a></div>
+    <p>在一张画布中管理角色、物品与特效的原画提示词。</p>
+    <div class="artwork-project-bar">
+      <button class="btn" id="artworkSwitchProject">切换工作流</button>
+      <button class="btn" id="artworkNewProject">新建工作流</button>
+      <button class="btn" id="artworkRenameProject">重命名</button>
+      <button class="btn" id="artworkExport">导出 JSON</button>
+      <span id="artworkStorage" class="muted" role="status">正在读取本机数据库…</span>
+      <button class="btn" id="artworkRetry" hidden>重试保存</button>
+      <button class="btn" id="artworkReload" hidden>重新加载</button>
+    </div>
+  </div>
+  <section class="card artwork-board-card"><div class="artwork-global-style"><label for="artworkGlobalStyle">全局画风</label><select id="artworkGlobalStyle"></select><span class="muted">新建节点自动采用当前全局画风</span></div>
+    <div class="section-head"><h2>原画节点画布</h2><div class="cluster" id="artworkCreateButtons"></div></div>
+    <div class="toolbar game-canvas-toolbar">
+      <div class="cluster"><button class="btn" id="artworkZoomOut" aria-label="缩小">−</button><output id="artworkZoom">100%</output><button class="btn" id="artworkZoomIn" aria-label="放大">+</button><button class="btn" id="artworkFit">适应画布</button></div>
+      <span class="muted">相同画风可自由连线</span>
+    </div>
+    <div id="artworkViewport" class="game-board-scroll" tabindex="0" aria-label="原画节点画布" role="region">
+      <canvas id="artworkLines" aria-hidden="true"></canvas><div id="artworkWorld" class="game-board"></div>
+      <div id="artworkEmpty" class="artwork-empty"><strong>创建第一个原画节点</strong><span>选择人物、物品或特效，开始编写提示词。</span></div>
+    </div>
+    <div id="artworkMenu" class="game-menu" role="menu" hidden></div>
+    <div class="toolbar spaced"><span class="muted">拖节点移动 · 点击编辑 · 右键菜单 · 拖右侧圆点建立连线 · 滚轮缩放</span><span id="artworkStatus" class="muted" role="status"></span></div>
+  </section>
+</main>
+<dialog id="artworkProjectDialog"><form id="artworkProjectForm"><h2 id="artworkProjectDialogTitle"></h2><label for="artworkProjectName">工作流名称</label><input id="artworkProjectName" maxlength="100" required><div class="toolbar"><button type="button" class="btn" id="artworkProjectCancel">取消</button><button class="btn primary">确认</button></div></form></dialog><dialog id="artworkEditor" aria-labelledby="artworkEditorTitle">
+  <div class="artwork-editor-head">
+    <div class="cluster"><span class="artwork-type-dot" id="artworkTypeDot"></span><h2 id="artworkEditorTitle"></h2><input id="artworkNodeName" aria-label="节点名称" maxlength="80"></div>
+    <button class="btn" id="artworkClose">关闭</button>
+  </div>
+  <div class="artwork-split"><div class="artwork-edit-side"><nav class="artwork-module-nav" id="artworkModules" aria-label="规范模块"></nav>
+  <div class="artwork-module-window" id="artworkModuleWindow"><div id="artworkModulePane"></div></div></div><div id="artworkPreviewHost"></div></div><div id="artworkTermMenu" class="game-menu" hidden></div>
+  <div class="artwork-editor-foot">
+    <div class="cluster"><button class="btn" id="artworkPrev">← 上一模块</button><button class="btn" id="artworkNext">下一模块 →</button></div>
+    <span class="muted" id="artworkEditorStatus" role="status"></span>
+    <div class="cluster"><button class="btn quiet" id="artworkLinks">管理连线</button><button class="btn quiet" id="artworkRemove">删除节点</button><button class="btn primary" id="artworkSave">保存节点</button></div>
+  </div>
+</dialog>
+<dialog id="artworkTermDeleteDialog"><h2>确认删除词汇</h2><p id="artworkTermDeleteText"></p><div class="toolbar"><button class="btn" id="artworkTermDeleteCancel">取消</button><button class="btn primary" id="artworkTermDeleteConfirm">确认删除</button></div></dialog><dialog id="artworkTermDialog" aria-labelledby="artworkTermTitle">
+  <form id="artworkTermForm"><h2 id="artworkTermTitle">添加词汇</h2>
+    <p class="muted" id="artworkTermMeta"></p>
+    <label class="label" for="artworkTermZh">中文</label><textarea id="artworkTermZh" rows="3" maxlength="2000" required></textarea>
+    <label class="label" for="artworkTermEn">对应英文</label><textarea id="artworkTermEn" rows="3" maxlength="2000" required></textarea>
+    <div class="toolbar"><span class="muted" id="artworkTermStatus" role="status"></span><div class="cluster"><button class="btn" type="button" id="artworkTermCancel">取消</button><button class="btn primary" id="artworkTermSubmit">保存词汇</button></div></div>
+  </form>
+</dialog>
+<dialog id="artworkLinkDialog" aria-labelledby="artworkLinkTitle"><div class="section-head"><h2 id="artworkLinkTitle">节点连线</h2><button class="btn" id="artworkLinkClose">关闭</button></div><div id="artworkLinkList"></div><div class="cluster spaced"><select id="artworkLinkTarget" aria-label="连接目标节点"></select><button class="btn primary" id="artworkLinkAdd">建立连线</button></div><p class="muted" id="artworkLinkStatus" role="status"></p></dialog>
+
 <main id="game2d" hidden>
   <div class="intro">
     <div class="intro-heading"><h1>2D 工作流</h1><a class="btn quiet" href="#gamePage">切换工作流类型</a></div>
@@ -635,10 +695,10 @@ function writeList(key, data, status) {
 }
 function showPage() {
   const requested = location.hash.slice(1);
-  const page = ['termsPage','collectionPage','gamePage','game2d','gameEdit'].includes(requested) ? requested : 'workspace';
-  for (const id of ['workspace','termsPage','collectionPage','gamePage','game2d','gameEdit']) $(id).hidden = id !== page;
+  const page = ['termsPage','collectionPage','gamePage','game2d','gameEdit','artworkPage','artworkList'].includes(requested) ? requested : 'workspace';
+  for (const id of ['workspace','termsPage','collectionPage','gamePage','game2d','gameEdit','artworkPage','artworkList']) $(id).hidden = id !== page;
   document.querySelectorAll('.workspace-link').forEach(link => {
-    if (link.hash === '#' + (['game2d','gameEdit'].includes(page) ? 'gamePage' : page)) link.setAttribute('aria-current','page');
+    if (link.hash === '#' + (['game2d','gameEdit','artworkPage','artworkList'].includes(page) ? 'gamePage' : page)) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   });
   if (page === 'termsPage') renderTermTable();
@@ -983,4 +1043,5 @@ window.promptFlowsGame = { $, catalog, allTermRows, chooseTerm, singleChoiceGrou
   singleChoiceDimensions, makeButton, optionsFor };
 </script>
 <script type="module" src="/game-workflow.mjs"></script>
+<script type="module" src="/artwork-workflow.mjs"></script>
 </html>

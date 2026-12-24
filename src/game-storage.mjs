@@ -1,7 +1,7 @@
 // 本机存储客户端。浏览器缓存暂存待同步改动，服务器修订号防止旧页面覆盖新版。
-export function createWorkspaceStorage(id,onStatus) {
-  const endpoint = '/api/workspaces/' + encodeURIComponent(id);
-  const cacheKey = 'promptflows.disk-cache.' + id;
+export function createWorkspaceStorage(id,onStatus,scope = '') {
+  const endpoint = '/api/' + (scope ? scope + '/' : '') + 'workspaces/' + encodeURIComponent(id);
+  const cacheKey = 'promptflows.disk-cache.' + (scope ? scope + '.' : '') + id;
   let revision = 0;
   let state = null;
   let dirty = false;

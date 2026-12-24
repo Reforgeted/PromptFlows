@@ -2,7 +2,7 @@
 const limit = value => Math.max(-100000,Math.min(100000,value));
 const zoomLimit = scale => Math.max(.2,Math.min(2,scale));
 
-export function createCanvas(viewport,world,lines,zoomLabel,getProject,onSave,onConnect) {
+export function createCanvas(viewport,world,lines,zoomLabel,getProject,onSave,onConnect,getConnections = null) {
   let camera = {x:24,y:24,scale:1};
   let gesture = null;
   let suppressClick = false;
@@ -40,12 +40,15 @@ export function createCanvas(viewport,world,lines,zoomLabel,getProject,onSave,on
       context.closePath();
       context.fill();
     }
-    for (const node of nodes.values()) {
-      const parent = nodes.get(node.parent);
-      if (!parent) continue;
+    const connections = getConnections ? getConnections() : [...nodes.values()].map(node => ({
+      from:node.parent,to:node.id,confirmed:!!nodes.get(node.parent)?.published,
+    }));
+    for (const edge of connections) {
+      const parent = nodes.get(edge.from), node = nodes.get(edge.to);
+      if (!parent || !node || !cards.has(parent.id) || !cards.has(node.id)) continue;
       const card = cards.get(node.id);
       path(parent,node.position.x,node.position.y + card.offsetHeight/2,
-        parent.published ? '#4d79b7' : '#91aace',!parent.published);
+        edge.confirmed ? '#4d79b7' : '#91aace',!edge.confirmed);
     }
     if (gesture?.kind === 'wire' && gesture.end) {
       path(gesture.node,gesture.end.x,gesture.end.y,'#215bc1',true);
